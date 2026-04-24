@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EngageHub – Play. Engage. Earn Rewards Daily.</title>
+<meta name="description" content="EngageHub is a gamified rewards platform where you earn points through quizzes, mini-games, polls, and daily challenges. Join thousands playing daily!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --bg2: #12122a;
+    --card: #1a1a35;
+    --card2: #22224a;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0f0ff;
+    --muted: #8888bb;
+    --accent1: #ff6b6b;
+    --accent2: #ffd93d;
+    --accent3: #6bcb77;
+    --accent4: #4d96ff;
+    --accent5: #ff6fe8;
+    --purple: #a855f7;
+    --glow1: rgba(255,107,107,0.3);
+    --glow2: rgba(255,217,61,0.3);
+    --glow4: rgba(77,150,255,0.3);
+  }
+  [data-theme="light"] {
+    --bg: #f5f5ff;
+    --bg2: #eeeeff;
+    --card: #ffffff;
+    --card2: #f0f0ff;
+    --border: rgba(0,0,0,0.08);
+    --text: #111130;
+    --muted: #5555aa;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    transition: background 0.3s, color 0.3s;
+  }
+  ::selection { background: var(--purple); color: #fff; }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2rem;
+    background: rgba(13,13,26,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+  .logo {
+    font-size: 1.5rem; font-weight: 900; letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent5));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .logo span { font-family: 'Space Mono', monospace; }
+  .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-weight: 700; font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--accent1), var(--accent5));
+    color: #fff !important; padding: 0.5rem 1.2rem; border-radius: 100px;
+    font-weight: 800 !important; font-size: 0.85rem !important;
+    box-shadow: 0 0 20px var(--glow1);
+    transition: transform 0.2s, box-shadow 0.2s !important;
+  }
+  .nav-cta:hover { transform: scale(1.05); box-shadow: 0 0 30px var(--glow1); }
+  .theme-toggle {
+    background: var(--card); border: 1px solid var(--border); border-radius: 50%;
+    width: 36px; height: 36px; cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s;
+  }
+  .theme-toggle:hover { transform: rotate(20deg); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .blob {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.25;
+    animation: float 8s ease-in-out infinite;
+  }
+  .blob1 { width: 500px; height: 500px; background: var(--accent1); top: -100px; left: -150px; animation-delay: 0s; }
+  .blob2 { width: 400px; height: 400px; background: var(--purple); top: 50px; right: -100px; animation-delay: -3s; }
+  .blob3 { width: 350px; height: 350px; background: var(--accent4); bottom: -80px; left: 30%; animation-delay: -5s; }
+  @keyframes float {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px,-20px) scale(1.05); }
+    66% { transform: translate(-20px,15px) scale(0.95); }
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 100px; padding: 0.4rem 1rem; font-size: 0.8rem;
+    font-weight: 700; color: var(--accent2); letter-spacing: 0.5px;
+    margin-bottom: 1.5rem; animation: fadeUp 0.6s ease both;
+  }
+  .badge-dot { width: 8px; height: 8px; background: var(--accent3); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+  .hero h1 {
+    font-size: clamp(2.8rem, 8vw, 6rem); font-weight: 900; line-height: 1.05;
+    letter-spacing: -2px; margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 .line1 { display: block; color: var(--text); }
+  .hero h1 .line2 { display: block; color: var(--text); }
+  .hero h1 .line3 {
+    display: block;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent5));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(255,107,107,0.5));
+  }
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.25rem); color: var(--muted); max-width: 560px;
+    font-weight: 600; line-height: 1.6; margin-bottom: 2.5rem;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-ctas {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.6s 0.3s ease both; margin-bottom: 3rem;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent1), var(--accent5));
+    color: #fff; border: none; padding: 0.9rem 2rem; border-radius: 100px;
+    font-size: 1rem; font-weight: 800; cursor: pointer; font-family: inherit;
+    box-shadow: 0 0 30px var(--glow1); transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary:hover { transform: scale(1.05) translateY(-2px); box-shadow: 0 0 50px var(--glow1); }
+  .btn-secondary {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 0.9rem 2rem; border-radius: 100px; font-size: 1rem;
+    font-weight: 800; cursor: pointer; font-family: inherit;
+    transition: transform 0.2s, border-color 0.2s; text-decoration: none;
+  }
+  .btn-secondary:hover { transform: scale(1.05) translateY(-2px); border-color: var(--accent4); }
+  .hero-stats {
+    display: flex; gap: 2.5rem; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.8rem; font-weight: 900; font-family: 'Space Mono', monospace; }
+  .stat-num.red { color: var(--accent1); }
+  .stat-num.yellow { color: var(--accent2); }
+  .stat-num.green { color: var(--accent3); }
+  .stat-num.blue { color: var(--accent4); }
+  .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* FLOATING CARDS */
+  .floating-cards {
+    display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;
+    padding: 2rem 2rem 4rem; max-width: 900px; margin: 0 auto;
+  }
+  .mini-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 0.8rem;
+    font-weight: 700; font-size: 0.9rem; flex: 1; min-width: 160px; max-width: 220px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: fadeUp 0.6s ease both;
+  }
+  .mini-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+  .mini-card:nth-child(1) { animation-delay: 0.5s; }
+  .mini-card:nth-child(2) { animation-delay: 0.6s; }
+  .mini-card:nth-child(3) { animation-delay: 0.7s; }
+  .mini-card:nth-child(4) { animation-delay: 0.8s; }
+  .mc-icon { font-size: 1.8rem; }
+  .mc-text { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+
+  /* SECTIONS */
+  section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 3px;
+    color: var(--accent2); margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 900; line-height: 1.1;
+    letter-spacing: -1px; margin-bottom: 1rem;
+  }
+  .section-sub { color: var(--muted); font-size: 1.05rem; font-weight: 600; max-width: 500px; line-height: 1.6; margin-bottom: 3rem; }
+
+  /* HOW IT WORKS */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 1.5rem; }
+  .step-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+    padding: 2rem; position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .step-card:hover { transform: translateY(-8px); box-shadow: 0 24px 48px rgba(0,0,0,0.3); }
+  .step-num {
+    font-family: 'Space Mono', monospace; font-size: 4rem; font-weight: 700;
+    opacity: 0.08; position: absolute; top: -0.5rem; right: 1rem;
+  }
+  .step-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .step-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .step-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.6; font-weight: 600; }
+
+  /* ACTIVITIES */
+  .activities-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 1.2rem; }
+  .act-card {
+    border-radius: 24px; padding: 1.8rem; position: relative; overflow: hidden;
+    cursor: pointer; transition: transform 0.3s, box-shadow 0.3s;
+    border: 1px solid transparent;
+  }
+  .act-card:hover { transform: translateY(-8px) scale(1.02); }
+  .act-card.red { background: linear-gradient(135deg, rgba(255,107,107,0.15), rgba(255,107,107,0.05)); border-color: rgba(255,107,107,0.3); }
+  .act-card.yellow { background: linear-gradient(135deg, rgba(255,217,61,0.15), rgba(255,217,61,0.05)); border-color: rgba(255,217,61,0.3); }
+  .act-card.blue { background: linear-gradient(135deg, rgba(77,150,255,0.15), rgba(77,150,255,0.05)); border-color: rgba(77,150,255,0.3); }
+  .act-card.pink { background: linear-gradient(135deg, rgba(255,111,232,0.15), rgba(255,111,232,0.05)); border-color: rgba(255,111,232,0.3); }
+  .act-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .act-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .act-desc { color: var(--muted); font-size: 0.85rem; font-weight: 600; line-height: 1.5; margin-bottom: 1rem; }
+  .act-pts {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    font-size: 0.78rem; font-weight: 800; padding: 0.3rem 0.8rem; border-radius: 100px;
+  }
+  .act-pts.red { background: rgba(255,107,107,0.2); color: var(--accent1); }
+  .act-pts.yellow { background: rgba(255,217,61,0.2); color: var(--accent2); }
+  .act-pts.blue { background: rgba(77,150,255,0.2); color: var(--accent4); }
+  .act-pts.pink { background: rgba(255,111,232,0.2); color: var(--accent5); }
+
+  /* GAMIFICATION */
+  .gamify-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1.2rem; }
+  .gamify-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 1.5rem; text-align: center; transition: transform 0.3s;
+  }
+  .gamify-card:hover { transform: translateY(-6px); }
+  .gamify-icon { font-size: 2.5rem; margin-bottom: 0.8rem; display: block; }
+  .gamify-title { font-size: 1rem; font-weight: 800; margin-bottom: 0.3rem; }
+  .gamify-desc { color: var(--muted); font-size: 0.82rem; font-weight: 600; line-height: 1.5; }
+  .progress-bar { height: 6px; background: var(--card2); border-radius: 100px; margin-top: 1rem; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 100px; animation: grow 2s ease-in-out infinite alternate; }
+  @keyframes grow { from { width: 40%; } to { width: 85%; } }
+  .pf1 { background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+  .pf2 { background: linear-gradient(90deg, var(--accent4), var(--purple)); }
+  .pf3 { background: linear-gradient(90deg, var(--accent3), var(--accent4)); }
+  .pf4 { background: linear-gradient(90deg, var(--accent5), var(--accent1)); }
+
+  /* LEADERBOARD */
+  .leaderboard-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+    overflow: hidden; max-width: 600px;
+  }
+  .lb-header {
+    padding: 1.5rem 2rem; display: flex; align-items: center; gap: 0.75rem;
+    background: linear-gradient(135deg, rgba(255,107,107,0.1), rgba(168,85,247,0.1));
+    border-bottom: 1px solid var(--border);
+  }
+  .lb-header h3 { font-size: 1.1rem; font-weight: 800; }
+  .lb-row {
+    padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem;
+    border-bottom: 1px solid var(--border); transition: background 0.2s;
+  }
+  .lb-row:hover { background: var(--card2); }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-rank { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 0.9rem; width: 28px; }
+  .lb-rank.gold { color: #ffd700; }
+  .lb-rank.silver { color: #c0c0c0; }
+  .lb-rank.bronze { color: #cd7f32; }
+  .lb-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+  .lb-name { flex: 1; font-weight: 700; font-size: 0.9rem; }
+  .lb-badges { display: flex; gap: 0.3rem; font-size: 0.75rem; }
+  .lb-pts { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 0.9rem; color: var(--accent2); }
+
+  /* PREMIUM */
+  .premium-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 800px; }
+  .plan-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+    padding: 2rem; position: relative; overflow: hidden;
+  }
+  .plan-card.featured {
+    background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(255,107,107,0.1));
+    border-color: var(--purple);
+    box-shadow: 0 0 40px rgba(168,85,247,0.2);
+  }
+  .plan-badge {
+    position: absolute; top: 1rem; right: 1rem;
+    background: var(--purple); color: #fff; font-size: 0.7rem; font-weight: 800;
+    padding: 0.3rem 0.7rem; border-radius: 100px; letter-spacing: 0.5px;
+  }
+  .plan-name { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 0.5rem; }
+  .plan-price { font-family: 'Space Mono', monospace; font-size: 2.5rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .plan-price span { font-size: 1rem; color: var(--muted); }
+  .plan-desc { color: var(--muted); font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem; }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 1.5rem; }
+  .plan-features li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.88rem; font-weight: 600; }
+  .check { color: var(--accent3); font-size: 1rem; }
+  .cross { color: var(--muted); font-size: 1rem; opacity: 0.4; }
+
+  /* TESTIMONIALS */
+  .testi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 1.2rem; }
+  .testi-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 1.5rem; transition: transform 0.3s;
+  }
+  .testi-card:hover { transform: translateY(-6px); }
+  .testi-stars { color: var(--accent2); font-size: 0.9rem; margin-bottom: 0.75rem; }
+  .testi-text { color: var(--muted); font-size: 0.88rem; font-weight: 600; line-height: 1.6; margin-bottom: 1rem; }
+  .testi-user { display: flex; align-items: center; gap: 0.7rem; }
+  .testi-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; background: var(--card2); }
+  .testi-name { font-weight: 800; font-size: 0.9rem; }
+  .testi-loc { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+
+  /* FAQ */
+  .faq-list { display: flex; flex-direction: column; gap: 0.8rem; max-width: 700px; }
+  .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .faq-q {
+    padding: 1.2rem 1.5rem; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: background 0.2s;
+  }
+  .faq-q:hover { background: var(--card2); }
+  .faq-icon { font-size: 1.2rem; transition: transform 0.3s; color: var(--accent4); }
+  .faq-a {
+    max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s;
+    color: var(--muted); font-size: 0.88rem; font-weight: 600; line-height: 1.6;
+    padding: 0 1.5rem;
+  }
+  .faq-item.open .faq-a { max-height: 200px; padding: 0 1.5rem 1.2rem; }
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+  /* CTA BANNER */
+  .cta-banner {
+    background: linear-gradient(135deg, rgba(255,107,107,0.1), rgba(168,85,247,0.15), rgba(77,150,255,0.1));
+    border: 1px solid var(--border); border-radius: 32px;
+    padding: 4rem 2rem; text-align: center; position: relative; overflow: hidden;
+    margin: 4rem auto; max-width: 800px;
+  }
+  .cta-banner h2 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 900; letter-spacing: -1px; margin-bottom: 0.75rem; }
+  .cta-banner p { color: var(--muted); font-size: 1rem; font-weight: 600; margin-bottom: 2rem; }
+  .cta-input-row { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+  .cta-input {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 100px;
+    padding: 0.9rem 1.5rem; font-size: 0.95rem; color: var(--text); font-family: inherit;
+    font-weight: 600; outline: none; width: 280px; max-width: 100%;
+    transition: border-color 0.2s;
+  }
+  .cta-input:focus { border-color: var(--accent4); }
+  .cta-input::placeholder { color: var(--muted); }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 3rem 2rem 1.5rem;
+  }
+  .footer-inner { max-width: 1100px; margin: 0 auto; }
+  .footer-top { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 2rem; margin-bottom: 2rem; }
+  .footer-brand p { color: var(--muted); font-size: 0.85rem; font-weight: 600; line-height: 1.6; margin-top: 0.75rem; max-width: 250px; }
+  .footer-col h4 { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 1rem; }
+  .footer-col a { display: block; color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.5rem; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--text); }
+  .footer-bottom { border-top: 1px solid var(--border); padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; }
+  .footer-bottom p { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+  .socials { display: flex; gap: 0.75rem; }
+  .social-btn {
+    width: 36px; height: 36px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; cursor: pointer; transition: transform 0.2s, border-color 0.2s;
+    text-decoration: none;
+  }
+  .social-btn:hover { transform: translateY(-3px); border-color: var(--accent4); }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.2rem; }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 1.2rem 3rem; }
+    .premium-wrap { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    section { padding: 3.5rem 1.2rem; }
+    .hero-stats { gap: 1.5rem; }
+  }
+  @media (max-width: 500px) {
+    .footer-top { grid-template-columns: 1fr; }
+    .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+    .cta-input-row { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><span>E</span>ngageHub</div>
+  <div class="nav-links">
+    <a href="#activities">Activities</a>
+    <a href="#leaderboard">Leaderboard</a>
+    <a href="#premium">Premium</a>
+    <a href="#faq">FAQ</a>
+    <a href="#join" class="nav-cta">🚀 Join Free</a>
+  </div>
+  <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg">
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+  </div>
+
+  <div class="badge"><span class="badge-dot"></span> 🔥 50,000+ players earning daily</div>
+
+  <h1>
+    <span class="line1">Play Smart.</span>
+    <span class="line2">Stay Sharp.</span>
+    <span class="line3">Earn Daily.</span>
+  </h1>
+  <p class="hero-sub">EngageHub is the gamified rewards platform where quizzes, mini-games, challenges &amp; polls turn your spare minutes into real rewards.</p>
+
+  <div class="hero-ctas">
+    <a href="#join" class="btn-primary">🎮 Start Playing Free</a>
+    <a href="#activities" class="btn-secondary">See How It Works →</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num red">2.4M+</div><div class="stat-label">Activities Played</div></div>
+    <div class="stat"><div class="stat-num yellow">₹18L+</div><div class="stat-label">Rewards Claimed</div></div>
+    <div class="stat"><div class="stat-num green">50K+</div><div class="stat-label">Active Players</div></div>
+    <div class="stat"><div class="stat-num blue">98%</div><div class="stat-label">Daily Return Rate</div></div>
+  </div>
+</div>
+
+<!-- FLOATING ACTIVITY CARDS -->
+<div class="floating-cards">
+  <div class="mini-card reveal"><div class="mc-icon">🧠</div><div><div>Daily Quiz</div><div class="mc-text">+50 pts · 3 min</div></div></div>
+  <div class="mini-card reveal"><div class="mc-icon">🎮</div><div><div>Mini Games</div><div class="mc-text">+80 pts · 5 min</div></div></div>
+  <div class="mini-card reveal"><div class="mc-icon">🔥</div><div><div>Challenge</div><div class="mc-text">+120 pts · streak</div></div></div>
+  <div class="mini-card reveal"><div class="mc-icon">📊</div><div><div>Polls</div><div class="mc-text">+20 pts · instant</div></div></div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="activities">
+  <div class="reveal">
+    <div class="section-label">How It Works</div>
+    <div class="section-title">3 steps to start earning 🚀</div>
+    <div class="section-sub">No experience needed. Jump in, play, and watch your points add up — every single day.</div>
+  </div>
+  <div class="steps">
+    <div class="step-card reveal">
+      <div class="step-num">01</div>
+      <div class="step-icon">✍️</div>
+      <div class="step-title">Sign Up in Seconds</div>
+      <div class="step-desc">Create your free account with Google or email. Your personalized dashboard is ready instantly with daily missions waiting.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">02</div>
+      <div class="step-icon">🎯</div>
+      <div class="step-title">Play Daily Activities</div>
+      <div class="step-desc">Complete quizzes, mini-games, polls, and challenges. Each one earns you points and pushes your streak higher.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">03</div>
+      <div class="step-icon">🎁</div>
+      <div class="step-title">Earn Real Rewards</div>
+      <div class="step-desc">Redeem points for gift cards, coupons, and exclusive digital perks. Top the leaderboard for bonus prizes!</div>
+    </div>
+  </div>
+</section>
+
+<!-- ACTIVITIES -->
+<section>
+  <div class="reveal">
+    <div class="section-label">Activity Zones</div>
+    <div class="section-title">Something fun for every mood 🎪</div>
+    <div class="section-sub">Four activity types, infinite ways to earn. New content drops every single day.</div>
+  </div>
+  <div class="activities-grid">
+    <div class="act-card red reveal">
+      <div class="act-icon">🧠</div>
+      <div class="act-title">Quizzes</div>
+      <div class="act-desc">GK, sports, tech, Bollywood, current affairs — test your brain across hundreds of categories.</div>
+      <span class="act-pts red">⚡ Up to 150 pts</span>
+    </div>
+    <div class="act-card yellow reveal">
+      <div class="act-icon">🕹️</div>
+      <div class="act-title">Mini Games</div>
+      <div class="act-desc">Puzzles, memory, word challenges, tap races, and a daily spin wheel — all playable in your browser.</div>
+      <span class="act-pts yellow">⚡ Up to 200 pts</span>
+    </div>
+    <div class="act-card blue reveal">
+      <div class="act-icon">🔥</div>
+      <div class="act-title">Daily Challenges</div>
+      <div class="act-desc">Creative, skill-based, or trivia tasks that refresh every day. Bonus multipliers for streak players.</div>
+      <span class="act-pts blue">⚡ Up to 300 pts</span>
+    </div>
+    <div class="act-card pink reveal">
+      <div class="act-icon">📊</div>
+      <div class="act-title">Polls & Opinions</div>
+      <div class="act-desc">Vote, share your take, and see what thousands of other players think — instantly shareable results.</div>
+      <span class="act-pts pink">⚡ Up to 40 pts</span>
+    </div>
+  </div>
+</section>
+
+<!-- GAMIFICATION -->
+<section>
+  <div class="reveal">
+    <div class="section-label">Gamification</div>
+    <div class="section-title">Every win feels legendary 🏆</div>
+    <div class="section-sub">Progress systems designed to keep you motivated, competitive, and coming back for more.</div>
+  </div>
+  <div class="gamify-grid">
+    <div class="gamify-card reveal">
+      <span class="gamify-icon">🔥</span>
+      <div class="gamify-title">Daily Streaks</div>
+      <div class="gamify-desc">Play every day to build your streak. Miss a day, lose it. Premium users get one streak shield per month.</div>
+      <div class="progress-bar"><div class="progress-fill pf1"></div></div>
+    </div>
+    <div class="gamify-card reveal">
+      <span class="gamify-icon">🥇</span>
+      <div class="gamify-title">Leaderboard</div>
+      <div class="gamify-desc">Compete with players daily, weekly, and all-time. Top 3 get bonus rewards every Sunday.</div>
+      <div class="progress-bar"><div class="progress-fill pf2"></div></div>
+    </div>
+    <div class="gamify-card reveal">
+      <span class="gamify-icon">🎖️</span>
+      <div class="gamify-title">Achievement Badges</div>
+      <div class="gamify-desc">Unlock rare badges for milestones: 7-day streak, 500 pts in one day, quiz master, and more.</div>
+      <div class="progress-bar"><div class="progress-fill pf3"></div></div>
+    </div>
+    <div class="gamify-card reveal">
+      <span class="gamify-icon">⬆️</span>
+      <div class="gamify-title">Level System</div>
+      <div class="gamify-desc">Rise from Rookie → Explorer → Champion → Legend. Each level unlocks new activities and perks.</div>
+      <div class="progress-bar"><div class="progress-fill pf4"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard">
+  <div class="reveal">
+    <div class="section-label">Top Players</div>
+    <div class="section-title">This week's champions 🏅</div>
+    <div class="section-sub">Will you be on this list next week? Play daily and climb the ranks.</div>
+  </div>
+  <div class="leaderboard-card reveal">
+    <div class="lb-header">
+      <span>🏆</span><h3>Weekly Leaderboard</h3>
+      <span style="margin-left:auto;font-size:0.8rem;color:var(--muted);font-weight:700;">Resets Sunday 12AM</span>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank gold">🥇</div>
+      <div class="lb-avatar" style="background:rgba(255,215,0,0.15)">😎</div>
+      <div class="lb-name">ArjunPlays</div>
+      <div class="lb-badges">🔥 🎖️ ⚡</div>
+      <div class="lb-pts">12,840 pts</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank silver">🥈</div>
+      <div class="lb-avatar" style="background:rgba(192,192,192,0.15)">🦊</div>
+      <div class="lb-name">PriyaGamer</div>
+      <div class="lb-badges">🔥 🧠</div>
+      <div class="lb-pts">11,200 pts</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank bronze">🥉</div>
+      <div class="lb-avatar" style="background:rgba(205,127,50,0.15)">🐉</div>
+      <div class="lb-name">RohanQuiz</div>
+      <div class="lb-badges">⚡ 🎯</div>
+      <div class="lb-pts">9,670 pts</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank" style="color:var(--muted)">4</div>
+      <div class="lb-avatar" style="background:rgba(77,150,255,0.1)">🌙</div>
+      <div class="lb-name">SnehaWins</div>
+      <div class="lb-badges">🎮</div>
+      <div class="lb-pts">8,450 pts</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank" style="color:var(--muted)">5</div>
+      <div class="lb-avatar" style="background:rgba(255,111,232,0.1)">🌟</div>
+      <div class="lb-name">VikramXP</div>
+      <div class="lb-badges">🔥</div>
+      <div class="lb-pts">7,980 pts</div>
+    </div>
+  </div>
+</section>
+
+<!-- PREMIUM -->
+<section id="premium">
+  <div class="reveal">
+    <div class="section-label">Membership</div>
+    <div class="section-title">Unlock your full potential ✨</div>
+    <div class="section-sub">Go Premium for just ₹99/month and get an unfair advantage over the competition.</div>
+  </div>
+  <div class="premium-wrap">
+    <div class="plan-card reveal">
+      <div class="plan-name">Free</div>
+      <div class="plan-price">₹0 <span>/ month</span></div>
+      <div class="plan-desc">Great for getting started and exploring EngageHub.</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> Standard quizzes & polls</li>
+        <li><span class="check">✓</span> 3 mini-games per day</li>
+        <li><span class="check">✓</span> Basic daily challenge</li>
+        <li><span class="cross">✗</span> Ads shown</li>
+        <li><span class="cross">✗</span> No streak shield</li>
+        <li><span class="cross">✗</span> Limited reward multiplier</li>
+      </ul>
+      <a href="#join" class="btn-secondary" style="width:100%;text-align:center;display:block;padding:0.8rem">Get Started Free</a>
+    </div>
+    <div class="plan-card featured reveal">
+      <div class="plan-badge">⭐ BEST VALUE</div>
+      <div class="plan-name">Premium</div>
+      <div class="plan-price">₹99 <span>/ month</span></div>
+      <div class="plan-desc">For serious players who want every advantage and zero distractions.</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> Everything in Free</li>
+        <li><span class="check">✓</span> Unlimited mini-games</li>
+        <li><span class="check">✓</span> Exclusive premium challenges</li>
+        <li><span class="check">✓</span> Completely ad-free</li>
+        <li><span class="check">✓</span> Monthly streak shield</li>
+        <li><span class="check">✓</span> 2× reward point multiplier</li>
+      </ul>
+      <a href="#join" class="btn-primary" style="width:100%;text-align:center;display:block;padding:0.8rem">Go Premium 🚀</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section>
+  <div class="reveal">
+    <div class="section-label">Players Love Us</div>
+    <div class="section-title">Real people, real rewards 💬</div>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"I've been playing for 2 months and already hit Level 12. The daily quizzes are genuinely fun and the streak system keeps me coming back every single morning!"</div>
+      <div class="testi-user"><div class="testi-avatar">👩</div><div><div class="testi-name">Priya S.</div><div class="testi-loc">Mumbai, Maharashtra</div></div></div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"Premium is 100% worth ₹99. Double points, no ads, and exclusive challenges? My score went from 3k to 15k in a month. Best decision I made."</div>
+      <div class="testi-user"><div class="testi-avatar">👨</div><div><div class="testi-name">Arjun T.</div><div class="testi-loc">Bengaluru, Karnataka</div></div></div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★☆</div>
+      <div class="testi-text">"As a student I love how I can earn while learning. The GK quizzes actually helped me prepare for my competitive exams. Addictive in the best way possible!"</div>
+      <div class="testi-user"><div class="testi-avatar">🧑</div><div><div class="testi-name">Rohan K.</div><div class="testi-loc">Delhi, NCR</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="reveal">
+    <div class="section-label">FAQ</div>
+    <div class="section-title">Got questions? 🤔</div>
+    <div class="section-sub">Everything you need to know about EngageHub.</div>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item reveal">
+      <div class="faq-q" onclick="toggleFaq(this)">Is EngageHub completely free to use? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Yes! EngageHub is free to join and play. You get access to daily quizzes, polls, and 3 mini-games per day. Premium (₹99/month) unlocks the full experience with no ads, unlimited games, and 2× points.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q" onclick="toggleFaq(this)">How do I redeem my points? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Points can be redeemed from your Rewards Store for gift cards, coupons, discount codes from partner brands, and exclusive digital perks. The store updates weekly with new offers.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q" onclick="toggleFaq(this)">What is a daily streak and why does it matter? <span class="faq-icon">+</span></div>
+      <div class="faq-a">A streak is the number of consecutive days you've completed at least one activity. Longer streaks earn higher point multipliers. Miss a day and it resets — Premium users get one Streak Shield per month to protect it.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q" onclick="toggleFaq(this)">Can I earn by referring friends? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Absolutely! Share your unique referral code and earn 200 bonus points when a friend signs up and completes their first activity. There's no cap — the more friends you invite, the more you earn.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-q" onclick="toggleFaq(this)">Is my payment information secure? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Yes. We use industry-standard encryption and trusted payment processors. We never store your card details on our servers. Premium subscriptions can be cancelled anytime from your profile.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner reveal" id="join" style="margin:0 auto 2rem;max-width:1100px;">
+  <h2>Ready to start earning? 🎉</h2>
+  <p>Join 50,000+ players turning spare minutes into real rewards. It's free, fast, and fun.</p>
+  <div class="cta-input-row">
+    <input type="email" class="cta-input" placeholder="Enter your email...">
+    <a href="#" class="btn-primary" onclick="handleJoin(event)">🚀 Create Free Account</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo"><span>E</span>ngageHub</div>
+        <p>Play. Engage. Earn Rewards Daily. India's most fun gamified rewards platform for students and young professionals.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <a href="#">Quizzes</a>
+        <a href="#">Mini Games</a>
+        <a href="#">Challenges</a>
+        <a href="#">Polls</a>
+        <a href="#">Leaderboard</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="#">Sign Up</a>
+        <a href="#">Log In</a>
+        <a href="#">Premium</a>
+        <a href="#">Referral Program</a>
+        <a href="#">Rewards Store</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#">About Us</a>
+        <a href="#">Blog</a>
+        <a href="#">Advertise</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 EngageHub. Made with ❤️ in India 🇮🇳</p>
+      <div class="socials">
+        <a class="social-btn" href="#" title="WhatsApp">📱</a>
+        <a class="social-btn" href="#" title="Instagram">📸</a>
+        <a class="social-btn" href="#" title="Telegram">✈️</a>
+        <a class="social-btn" href="#" title="Twitter">🐦</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Theme toggle
+  function toggleTheme() {
+    const html = document.documentElement;
+    const btn = document.querySelector('.theme-toggle');
+    if (html.dataset.theme === 'dark') {
+      html.dataset.theme = 'light';
+      btn.textContent = '☀️';
+    } else {
+      html.dataset.theme = 'dark';
+      btn.textContent = '🌙';
+    }
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // FAQ
+  function toggleFaq(el) {
+    const item = el.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Join
+  function handleJoin(e) {
+    e.preventDefault();
+    const input = document.querySelector('.cta-input');
+    const btn = e.target;
+    if (!input.value.includes('@')) {
+      input.style.borderColor = 'var(--accent1)';
+      input.focus();
+      return;
+    }
+    btn.textContent = '✅ You\'re on the list!';
+    btn.style.background = 'linear-gradient(135deg, #6bcb77, #4d96ff)';
+    input.value = '';
+    setTimeout(() => { btn.textContent = '🚀 Create Free Account'; btn.style.background = ''; }, 3000);
+  }
+
+  // Nav background on scroll
+  window.addEventListener('scroll', () => {
+    document.querySelector('nav').style.background =
+      window.scrollY > 50 ? 'rgba(13,13,26,0.97)' : 'rgba(13,13,26,0.85)';
+  });
+</script>
+</body>
+</html>
